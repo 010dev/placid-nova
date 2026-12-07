@@ -1,1 +1,14 @@
-import{mkdirSync as o,readdirSync as t,readFileSync as n,writeFileSync as r}from"node:fs";import{join as e}from"node:path";import{createRequire as l}from"node:module";import{Cube as s,moveName as u,parseMoves as i}from"./cube.mjs";const f=l(import.meta.url)("./min2phase.cjs"),c=process.env.MAKEFUN_INPUT_DIR??"/input",m=process.env.MAKEFUN_OUTPUT_DIR??"/output",p=[[19,1e5,1e3],[21,1e5,1e3],[22,1e6,1e3]];function a(o,t,n,r){const e=(new f.Search).solution(o,t,n,r,0);if("string"!=typeof e||e.startsWith("Error"))return null;const l=i(e);if(null===l||0===l.length||l.length>t)return null;const u=s.fromFacelets(o);return null===u?null:(u.apply(l),u.isSolved()?l:null)}for(const l of t(c).sort()){const t=n(e(c,l,"cube.txt"),"utf8").trim();let s=null;for(const[o,n,r]of p){const e=a(t,o,n,r);if(null!==e){s=e;break}}if(null===s)throw new Error(`${l}: no verified solution found`);o(e(m,l),{recursive:!0}),r(e(m,l,"solution.txt"),s.map(u).join(" ")+"\n")}
+import {mkdirSync,readdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {createRequire} from 'node:module';
+import {Cube,moveName,parseMoves} from './cube.mjs';
+const {Search}=createRequire(import.meta.url)('./min2phase.cjs');
+const input=process.env.MAKEFUN_INPUT_DIR??'/input', output=process.env.MAKEFUN_OUTPUT_DIR??'/output';
+let spent=0;
+function run(face,depth,max,min){const s=new Search(),str=s.solution(face,depth,max,min,0);spent+=s.probe;const moves=typeof str==='string'&&!str.startsWith('Error')?parseMoves(str):null;if(!moves||!moves.length||moves.length>depth)return {moves:null,probe:s.probe};const cube=Cube.fromFacelets(face);if(!cube)return {moves:null,probe:s.probe};cube.apply(moves);return {moves:cube.isSolved()?moves:null,probe:s.probe};}
+const rows=[];
+for(const id of readdirSync(input).sort()) {const face=readFileSync(join(input,id,'cube.txt'),'utf8').trim();let r=run(face,19,100000,1000);const probes=r.probe;if(!r.moves)r=run(face,21,100000,1000);if(!r.moves)r=run(face,22,1000000,1000);if(!r.moves)throw Error(id);rows.push({id,face,moves:r.moves,probe:probes});}
+const ranked=rows.filter(x=>x.moves.length>=19).sort((a,b)=>b.probe-a.probe||a.id.localeCompare(b.id));
+const extra=Math.min(100000,Math.max(0,1000000-spent));
+if(ranked.length&&extra){const target=ranked[0],r=run(target.face,18,extra,0);if(r.moves&&r.moves.length<target.moves.length)target.moves=r.moves;}
+for(const {id,moves} of rows){mkdirSync(join(output,id),{recursive:true});writeFileSync(join(output,id,'solution.txt'),moves.map(moveName).join(' ')+'\n');}
