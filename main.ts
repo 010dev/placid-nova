@@ -1,14 +1,1 @@
-import {mkdirSync,readdirSync,readFileSync,writeFileSync} from 'node:fs';
-import {join} from 'node:path';
-import {createRequire} from 'node:module';
-import {Cube,moveName,parseMoves} from './cube.mjs';
-const {Search}=createRequire(import.meta.url)('./min2phase.cjs');
-const input=process.env.MAKEFUN_INPUT_DIR??'/input', output=process.env.MAKEFUN_OUTPUT_DIR??'/output';
-let spent=0;
-function run(face,depth,max,min){const s=new Search(),str=s.solution(face,depth,max,min,0);spent+=s.probe;const moves=typeof str==='string'&&!str.startsWith('Error')?parseMoves(str):null;if(!moves||!moves.length||moves.length>depth)return {moves:null,probe:s.probe};const cube=Cube.fromFacelets(face);if(!cube)return {moves:null,probe:s.probe};cube.apply(moves);return {moves:cube.isSolved()?moves:null,probe:s.probe};}
-const rows=[];
-for(const id of readdirSync(input).sort()) {const face=readFileSync(join(input,id,'cube.txt'),'utf8').trim();let r=run(face,19,100000,1000);const probes=r.probe;if(!r.moves)r=run(face,21,100000,1000);if(!r.moves)r=run(face,22,1000000,1000);if(!r.moves)throw Error(id);rows.push({id,face,moves:r.moves,probe:probes});}
-const ranked=rows.filter(x=>x.moves.length>=19).sort((a,b)=>b.probe-a.probe||a.id.localeCompare(b.id));
-const extra=Math.min(100000,Math.max(0,1000000-spent));
-if(ranked.length&&extra){const target=ranked[0],r=run(target.face,18,extra,0);if(r.moves&&r.moves.length<target.moves.length)target.moves=r.moves;}
-for(const {id,moves} of rows){mkdirSync(join(output,id),{recursive:true});writeFileSync(join(output,id,'solution.txt'),moves.map(moveName).join(' ')+'\n');}
+import{mkdirSync as o,readdirSync as e,readFileSync as t,writeFileSync as r}from"node:fs";import{join as s}from"node:path";import{createRequire as n}from"node:module";import{Cube as m,moveName as p,parseMoves as l}from"./cube.mjs";const{Search:i}=n(import.meta.url)("./min2phase.cjs"),c=process.env.MAKEFUN_INPUT_DIR??"/input",f=process.env.MAKEFUN_OUTPUT_DIR??"/output";let u=0;function v(o,e,t,r){const s=new i,n=s.solution(o,e,t,r,0);u+=s.probe;const p="string"!=typeof n||n.startsWith("Error")?null:l(n);if(!p||!p.length||p.length>e)return{m:null,p:s.probe};const c=m.fromFacelets(o);return c?(c.apply(p),{m:c.isSolved()?p:null,p:s.probe}):{m:null,p:s.probe}}const a=[];for(const o of e(c).sort()){const e=t(s(c,o,"cube.txt"),"utf8").trim();let r=v(e,19,1e5,1e3);const n=r.p;if(r.m||(r=v(e,21,1e5,1e3)),r.m||(r=v(e,22,1e6,1e3)),!r.m)throw Error(o);a.push({i:o,f:e,m:r.m,p:n})}const h=a.filter(o=>o.m.length>=19).sort((o,e)=>e.p-o.p||o.i.localeCompare(e.i)),b=Math.min(1e5,Math.max(0,1e6-u));if(h.length&&b){const o=h[0],e=v(o.f,18,b,0);e.m&&e.m.length<o.m.length&&(o.m=e.m)}for(const{i:e,m:t}of a)o(s(f,e),{recursive:!0}),r(s(f,e,"solution.txt"),t.map(p).join(" ")+"\n");
