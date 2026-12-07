@@ -1,15 +1,9 @@
-This entry's solver is min2phase.js (https://github.com/cs0x7f/min2phase.js),
-version 0.0.4, by Chen Shuang (cs0x7f):
-  licence    (MIT or GPL-3.0) — used here under MIT
-  copyright  Chen Shuang
-  used       min2phase.cjs, verbatim, as the two-phase solver (its Search.solution
-             with a fixed probe budget; no other part of the file is changed)
+min2phase.js 0.0.4 by Chen Shuang (cs0x7f), https://github.com/cs0x7f/min2phase.js,
+dual MIT/GPL-3.0, used here under MIT. Copyright (c) Chen Shuang.
 
-cube.mjs is the kit's cubie model, used only to replay and verify candidate
-solutions before they are written. It is from cubejs 1.3.2
-(https://github.com/ldez/cubejs):
-  licence    MIT
-  copyright  Copyright (c) 2013-2017 Petri Lehtinen; Copyright (c) 2018 Ludovic Fernandez
+cube.mjs is the cubie model from cubejs 1.3.2 (https://github.com/ldez/cubejs), MIT:
+
+Copyright (c) 2013-2017 Petri Lehtinen; Copyright (c) 2018 Ludovic Fernandez
   used       src/cube.coffee's cubie model and face turns, ported to ES modules
 
 cubejs's licence, word for word:
